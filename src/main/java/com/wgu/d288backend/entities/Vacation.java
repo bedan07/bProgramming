@@ -26,11 +26,9 @@ public class Vacation {
     @Column(name = "description")
     private String description;
 
-    // FIXED: Maps database column 'travel_fare_price' to frontend variable 'vacation_price'
     @Column(name = "travel_fare_price")
     private BigDecimal travel_price;
 
-    // FIXED: Keeps the capital URL required by the frontend
     @Column(name = "image_url")
     private String image_URL;
 
