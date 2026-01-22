@@ -17,6 +17,7 @@ public class CheckoutController {
         this.checkoutService = checkoutService;
     }
 
+    //Part H: URL mapping for placing orders
     @PostMapping("/purchase")
     public PurchaseResponse placeOrder(@Valid @RequestBody Purchase purchase) {
 
