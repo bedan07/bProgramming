@@ -28,87 +28,37 @@ public class CheckoutServiceImpl implements CheckoutService {
     @Override
     @Transactional
     public PurchaseResponse placeOrder(Purchase purchase) {
-        // 1. Extract data from DTO
+        // Extract data from DTO
         Cart cart = purchase.getCart();
         Customer customer = purchase.getCustomer();
         Set<CartItem> cartItems = purchase.getCartItems();
 
-        // 2. Generate Tracking Number
+        // Generate Tracking Number
         String orderTrackingNumber = generateOrderTrackingNumber();
 
-        // check if the customer exists in the database
-        if (customer.getId() != null && customerRepository.existsById(customer.getId())) {
-            // --- EXISTING CUSTOMER ---
-            Customer dbCustomer = customerRepository.findById(customer.getId()).orElse(null);
+        // FORCE NEW CUSTOMER & NEW CART
+        customer.setId(null);
+        cart.setId(null);
 
-            if (dbCustomer != null) {
-                // Update customer details with latest info from form
-                dbCustomer.setAddress(customer.getAddress());
-                dbCustomer.setPostal_code(customer.getPostal_code());
-                dbCustomer.setPhone(customer.getPhone());
+        // 4. Set up the Cart
+        cart.setOrderTrackingNumber(orderTrackingNumber);
+        cart.setStatus(StatusType.ordered);
 
-                // Check if this customer already owns this SPECIFIC cart
-                Cart cartToUpdate = null;
-
-                // Only search if the incoming ID is valid (not null and not 0)
-                // We treat ID 0 as "New" to avoid the StaleObject error
-                if (cart.getId() != null && cart.getId() != 0) {
-                    for (Cart c : dbCustomer.getCarts()) {
-                        if (c.getId().equals(cart.getId())) {
-                            cartToUpdate = c;
-                            break;
-                        }
-                    }
-                }
-
-                if (cartToUpdate != null) {
-                    // OPTION A: UPDATE EXISTING CART
-                    // We found a matching cart in the DB, so we update that managed instance
-                    cartToUpdate.setOrderTrackingNumber(orderTrackingNumber);
-                    cartToUpdate.setStatus(StatusType.ordered);
-
-                    // (Existing items are likely already in DB, so we don't re-add to avoid duplicates)
-                } else {
-                    // OPTION B: CREATE NEW CART
-                    // CRITICAL FIX: Wipe the ID (set to null) so Hibernate knows to INSERT a new row
-                    // instead of trying to update "Cart ID 0".
-                    cart.setId(null);
-
-                    cart.setOrderTrackingNumber(orderTrackingNumber);
-                    cart.setStatus(StatusType.ordered);
-
-                    if (cartItems != null) {
-                        cartItems.forEach(item -> {
-                            // item.setId(null); // Optional extra safety, usually not needed
-                            cart.add(item);
-                        });
-                    }
-
-                    // Add this brand new cart to the existing customer
-                    dbCustomer.add(cart);
-                }
-
-                // Save the customer (cascades changes to carts)
-                customerRepository.save(dbCustomer);
-            }
-
-        } else {
-            // --- NEW CUSTOMER ---
-            // Wipe IDs to ensure everything is inserted as new
-            customer.setId(null);
-            cart.setId(null);
-
-            cart.setOrderTrackingNumber(orderTrackingNumber);
-            cart.setStatus(StatusType.ordered);
-
-            if (cartItems != null) {
-                cartItems.forEach(item -> cart.add(item));
-            }
-
-            customer.add(cart);
-            customerRepository.save(customer);
+        // 5. Add items to the cart
+        if (cartItems != null) {
+            cartItems.forEach(item -> {
+                // item.setCart(cart); // (Optional: helps if relationships are strict)
+                cart.add(item);
+            });
         }
 
+        // 6. Link Cart to Customer
+        customer.add(cart);
+
+        // 7. Save Everything
+        customerRepository.save(customer);
+
+        // 8. Return response
         return new PurchaseResponse(orderTrackingNumber);
     }
 
