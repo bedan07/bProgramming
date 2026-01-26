@@ -11,11 +11,7 @@ import java.util.Set;
 public class Purchase {
 
     private Customer customer;
-
-    // Rename 'order' to 'cart' to match Frontend JSON
     private Cart cart;
-
-    // Rename 'orderItems' to 'cartItems' to match Frontend JSON
     private Set<CartItem> cartItems;
 
 }

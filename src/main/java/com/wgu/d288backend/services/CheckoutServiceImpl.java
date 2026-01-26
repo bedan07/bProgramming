@@ -47,7 +47,6 @@ public class CheckoutServiceImpl implements CheckoutService {
         // 5. Add items to the cart
         if (cartItems != null) {
             cartItems.forEach(item -> {
-                // item.setCart(cart); // (Optional: helps if relationships are strict)
                 cart.add(item);
             });
         }

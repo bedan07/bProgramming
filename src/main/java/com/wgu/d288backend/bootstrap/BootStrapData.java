@@ -20,18 +20,10 @@ public class BootStrapData implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-
-        // The guide suggests running this only if the database is mostly empty.
-        // Since you have 1 manual customer, we check if count is less than 5.
         if (customerRepository.count() < 5) {
-
-            // We need a division (state) to assign to these customers.
-            // This grabs the first one available in your database.
             Division division = divisionRepository.findAll().stream().findFirst().orElse(null);
-
             if (division != null) {
                 String[] names = {"Alice", "Bob", "Charlie", "Diana", "Evan"};
-
                 for (String name : names) {
                     Customer c = new Customer();
                     c.setFirstName(name);
