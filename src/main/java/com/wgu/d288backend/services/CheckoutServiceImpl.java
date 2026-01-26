@@ -33,6 +33,11 @@ public class CheckoutServiceImpl implements CheckoutService {
         Customer customer = purchase.getCustomer();
         Set<CartItem> cartItems = purchase.getCartItems();
 
+        // --- validation check ---
+        if (cartItems == null || cartItems.isEmpty()) {
+            throw new IllegalArgumentException("Cart is empty");
+        }
+
         // Generate Tracking Number
         String orderTrackingNumber = generateOrderTrackingNumber();
 
